@@ -797,7 +797,11 @@ PlayerSettings:
   webEnableSubmoduleStrippingCompatibility: 0
   webProgressiveAssetLoading: 0
   scriptingDefineSymbols:
-    Standalone: SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY
+    Android: HAW_SHORELINE;HAW_SHORELINE_1_0;HAW_SHORELINE_1_1
+    Server: HAW_SHORELINE;HAW_SHORELINE_1_0;HAW_SHORELINE_1_1
+    Standalone: SENTIS_ANALYTICS_ENABLED;APP_UI_EDITOR_ONLY;STARTER_ASSETS_PACKAGES_CHECKED;HAW_SHORELINE;HAW_SHORELINE_1_0;HAW_SHORELINE_1_1
+    WebGL: HAW_SHORELINE;HAW_SHORELINE_1_0;HAW_SHORELINE_1_1
+    iPhone: HAW_SHORELINE;HAW_SHORELINE_1_0;HAW_SHORELINE_1_1
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

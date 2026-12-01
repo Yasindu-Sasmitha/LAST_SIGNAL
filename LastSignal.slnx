@@ -1,4 +1,6 @@
 ﻿<Solution>
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="HardArtcore.ShoreLine.Editor.csproj" />
+  <Project Path="HardArtcore.ShoreLine.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
 </Solution>
