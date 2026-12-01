@@ -12,6 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
+  - _HAW_CAUSTICS
   - _HAW_RECEIVE_SHADOWS
   - _HAW_REFLECTIONS
   - _HAW_REFRACTION
@@ -45,7 +46,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _CausticsDepth: 3
-    - _CausticsEnabled: 0
+    - _CausticsEnabled: 1
     - _CausticsSpeed: 0.05
     - _CausticsStrength: 1
     - _CausticsTiling: 0.5
@@ -60,7 +61,7 @@ Material:
     - _NormalSpeed: 0.05
     - _NormalStrength: 0.5
     - _NormalTiling: 0.15
-    - _QualityTier: 1
+    - _QualityTier: 2
     - _ReceiveShadowsEnabled: 1
     - _ReflectionStrength: 0.5
     - _ReflectionsEnabled: 1
