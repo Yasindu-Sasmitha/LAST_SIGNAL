@@ -349,7 +349,11 @@ public class GameManager : MonoBehaviour
     {
         PlaySfx(jumpClip);
     }
-
+    // Plays reusable pickup sounds through the existing SFX source.
+    public void PlayPickupSound(AudioClip clip)
+    {
+        PlaySfx(clip);
+    }
     private void PlaySfx(AudioClip clip)
     {
         if (sfxSource != null && clip != null)
