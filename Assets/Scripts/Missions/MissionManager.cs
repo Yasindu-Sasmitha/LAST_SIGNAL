@@ -103,9 +103,28 @@ public class MissionManager : MonoBehaviour
             {
                 id = "repair_radio",
                 title = "Repair the Communication Radio",
-                description = "Install the missing components and repair the transmitter.",
+                description = "Install the circuit board, antenna cable and power module.",
                 completionMessage = "Communication radio repaired!",
-                requiredInteractions = 1
+                requiredInteractions = 1,
+
+                requiredItems = new List<ItemRequirement>
+                {
+                    new ItemRequirement
+                    {
+                        itemId = "circuit_board",
+                        displayName = "Circuit Board"
+                    },
+                    new ItemRequirement
+                    {
+                        itemId = "antenna_cable",
+                        displayName = "Antenna Cable"
+                    },
+                    new ItemRequirement
+                    {
+                        itemId = "power_module",
+                        displayName = "Power Module"
+                    }
+                }
             },
 
             new MissionObjective
@@ -183,6 +202,36 @@ public class MissionManager : MonoBehaviour
         // Collection objectives must use unique item IDs.
         return objective.requiredItems.Count == 0;
     }
+    // Checks whether an item can be collected or installed
+    // for the currently active objective.
+    public bool CanCollectItem(string objectiveId, string itemId)
+    {
+        if (!IsCurrentObjective(objectiveId) ||
+            string.IsNullOrWhiteSpace(itemId))
+        {
+            return false;
+        }
+
+        MissionObjective objective =
+            objectives[currentObjectiveIndex];
+
+        if (objective.requiredItems.Count == 0)
+            return false;
+
+        bool itemRequired = false;
+
+        foreach (ItemRequirement item in objective.requiredItems)
+        {
+            if (item.itemId == itemId)
+            {
+                itemRequired = true;
+                break;
+            }
+        }
+
+        return itemRequired &&
+            !objective.collectedItemIds.Contains(itemId);
+    }
 
     public bool AddProgress(string objectiveId, int amount = 1)
     {
@@ -216,42 +265,21 @@ public class MissionManager : MonoBehaviour
     }
 
     // Used by MissionCollectible objects.
+    
     public bool TryCollectItem(
         string objectiveId,
         string itemId,
-        string displayName)
+        string displayName,
+        string actionVerb = "Collected")
     {
-        if (!IsCurrentObjective(objectiveId))
+        // Validate before modifying the collected items list.
+        if (!CanCollectItem(objectiveId, itemId))
             return false;
 
         MissionObjective objective =
             objectives[currentObjectiveIndex];
 
-        if (objective.requiredItems.Count == 0)
-            return false;
-
-        // Check that this item belongs to this objective.
-        bool itemRequired = false;
-
-        foreach (ItemRequirement item in objective.requiredItems)
-        {
-            if (item.itemId == itemId)
-            {
-                itemRequired = true;
-                break;
-            }
-        }
-
-        if (!itemRequired)
-            return false;
-
-        // Prevent collecting the same ID twice.
-        if (objective.collectedItemIds.Contains(itemId))
-        {
-            Debug.Log("Already collected: " + itemId);
-            return false;
-        }
-
+        // Add the item exactly once.
         objective.collectedItemIds.Add(itemId);
 
         int collected = objective.collectedItemIds.Count;
@@ -268,12 +296,13 @@ public class MissionManager : MonoBehaviour
         else
         {
             ShowNotification(
-                $"Collected: {displayName} ({collected}/{required})"
+                $"{actionVerb}: {displayName} ({collected}/{required})"
             );
         }
 
         return true;
     }
+
 
     private void CompleteCurrentObjective()
     {
