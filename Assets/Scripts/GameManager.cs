@@ -13,16 +13,15 @@ public class GameManager : MonoBehaviour
         MainMenu,
         Playing,
         Paused,
-        Won
+        Won,
+        GameOver
     }
 
     private GameState currentState = GameState.MainMenu;
 
-    [Header("Game Settings")]
-    [SerializeField] private int requiredCoins = 6;
-
     [Header("Gameplay References")]
     [SerializeField] private PlayerController playerController;
+    [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private Behaviour cameraInputController;
 
     [Header("UI Panels")]
@@ -31,9 +30,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private GameObject victoryPanel;
+    [SerializeField] private GameObject gameOverPanel;
 
     [Header("HUD Text")]
-    [SerializeField] private TMP_Text scoreText;
     [SerializeField] private TMP_Text messageText;
     [SerializeField] private TMP_Text timerText;
     [SerializeField] private TMP_Text finalScoreText;
@@ -47,11 +46,10 @@ public class GameManager : MonoBehaviour
     [SerializeField] private AudioSource sfxSource;
 
     [Header("Sound Effects")]
-    [SerializeField] private AudioClip coinClip;
+    [SerializeField] private AudioClip gameOverClip;
     [SerializeField] private AudioClip jumpClip;
     [SerializeField] private AudioClip winClip;
 
-    private int coinsCollected;
     private float elapsedTime;
     private float masterVolume = 0.8f;
 
@@ -69,10 +67,8 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
     }
 
-    
     private void Start()
     {
-        PlayerPrefs.DeleteKey("MasterVolume");
         // Load the previously saved volume.
         masterVolume = Mathf.Clamp01(
             PlayerPrefs.GetFloat("MasterVolume", 0.8f)
@@ -124,10 +120,8 @@ public class GameManager : MonoBehaviour
 
     private void ResetRunData()
     {
-        coinsCollected = 0;
         elapsedTime = 0f;
 
-        UpdateScoreUI();
         UpdateTimerUI();
     }
 
@@ -140,6 +134,7 @@ public class GameManager : MonoBehaviour
         SetPanel(pausePanel, false);
         SetPanel(settingsPanel, false);
         SetPanel(victoryPanel, false);
+        SetPanel(gameOverPanel, false);
 
         SetGameplayInput(false);
         SetCursorLocked(false);
@@ -159,13 +154,14 @@ public class GameManager : MonoBehaviour
         SetPanel(settingsPanel, false);
         SetPanel(pausePanel, false);
         SetPanel(victoryPanel, false);
+        SetPanel(gameOverPanel, false);
 
         Time.timeScale = 1f;
 
         SetGameplayInput(true);
         SetCursorLocked(true);
 
-        SetMessage("Collect all 6 coins and reach the finish!");
+        SetMessage("Find a way to send a rescue signal.");
 
         // Start background audio.
         if (musicSource != null && musicSource.clip != null)
@@ -233,81 +229,65 @@ public class GameManager : MonoBehaviour
         SetPanel(mainMenuPanel, true);
     }
 
-    public void CollectCoin(int amount)
-    {
-        if (currentState != GameState.Playing || amount <= 0)
-            return;
-
-        coinsCollected = Mathf.Min(
-            coinsCollected + amount,
-            requiredCoins
-        );
-
-        UpdateScoreUI();
-
-        // Play the coin collection sound.
-        PlaySfx(coinClip);
-
-        if (coinsCollected >= requiredCoins)
-        {
-            SetMessage("All coins collected! Reach the finish!");
-        }
-        else
-        {
-            int remaining = requiredCoins - coinsCollected;
-
-            SetMessage($"Nice! {remaining} more coins to go!");
-        }
-    }
-
-    public void TryCompleteLevel()
+    // Called by MissionManager after the final objective.
+    public void CompleteMission()
     {
         if (currentState != GameState.Playing)
             return;
 
-        if (coinsCollected < requiredCoins)
-        {
-            int remaining = requiredCoins - coinsCollected;
-
-            SetMessage(
-                $"Collect {remaining} more coins before finishing!"
-            );
-
-            return;
-        }
-
-        // The level has been successfully completed.
         currentState = GameState.Won;
-
-        Time.timeScale = 0f;
-
-        SetGameplayInput(false);
-        SetCursorLocked(false);
-
-        SetPanel(hudPanel, false);
-        SetPanel(victoryPanel, true);
-        SetPanel(pausePanel, false);
+        EndRun(victoryPanel);
 
         if (finalScoreText != null)
-        {
-            finalScoreText.text =
-                $"COINS: {coinsCollected} / {requiredCoins}";
-        }
+            finalScoreText.text = "RESCUE SIGNAL SENT";
 
         if (finalTimeText != null)
-        {
-            finalTimeText.text =
-                $"TIME: {FormatTime(elapsedTime)}";
-        }
-
-        if (musicSource != null)
-        {
-            musicSource.Stop();
-        }
+            finalTimeText.text = $"TIME: {FormatTime(elapsedTime)}";
 
         PlaySfx(winClip);
+    }
 
-        Debug.Log("Congratulations! Level completed.");
+    // Called by PlayerHealth.
+    public void GameOver()
+    {
+        if (currentState != GameState.Playing)
+            return;
+
+        currentState = GameState.GameOver;
+        EndRun(gameOverPanel);
+        PlaySfx(gameOverClip);
+    }
+
+    // Hook this to the Respawn button.
+    public void RespawnPlayer()
+    {
+        if (currentState != GameState.GameOver || playerHealth == null)
+            return;
+
+        playerHealth.Respawn();
+        currentState = GameState.Playing;
+
+        SetPanel(gameOverPanel, false);
+        SetPanel(hudPanel, true);
+        Time.timeScale = 1f;
+        SetGameplayInput(true);
+        SetCursorLocked(true);
+
+        if (musicSource != null && musicSource.clip != null)
+            musicSource.Play();
+    }
+
+    private void EndRun(GameObject panel)
+    {
+        Time.timeScale = 0f;
+        SetGameplayInput(false);
+        SetCursorLocked(false);
+        SetPanel(hudPanel, false);
+        SetPanel(pausePanel, false);
+        SetPanel(panel, true);
+
+        if (musicSource != null)
+            musicSource.Stop();
     }
 
     public void RestartGame()
@@ -335,7 +315,7 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        Debug.Log("Quitting Coin Collector 3D.");
+        Debug.Log("Quitting LAST SIGNAL.");
 
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
@@ -424,15 +404,6 @@ public class GameManager : MonoBehaviour
         if (panel != null)
         {
             panel.SetActive(active);
-        }
-    }
-
-    private void UpdateScoreUI()
-    {
-        if (scoreText != null)
-        {
-            scoreText.text =
-                $"Coins: {coinsCollected} / {requiredCoins}";
         }
     }
 

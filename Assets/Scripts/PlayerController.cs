@@ -123,7 +123,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    private bool IsGrounded()
+    public bool IsGrounded()
     {
         Vector3 rayOrigin =
             transform.position + Vector3.up * 0.05f;
@@ -131,7 +131,9 @@ public class PlayerController : MonoBehaviour
         return Physics.Raycast(
             rayOrigin,
             Vector3.down,
-            groundCheckDistance
+            groundCheckDistance,
+            Physics.DefaultRaycastLayers,
+            QueryTriggerInteraction.Ignore
         );
     }
 

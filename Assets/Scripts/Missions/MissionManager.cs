@@ -145,6 +145,14 @@ public class MissionManager : MonoBehaviour
 
     private int currentObjectiveIndex;
     private bool missionCompleted;
+    private float notificationTimer;
+
+    [SerializeField] private float notificationDuration = 4f;
+
+    // Other systems (checkpoints, lights, hazards) listen to this.
+    public event Action<string> ObjectiveCompleted;
+
+    public int CurrentObjectiveIndex => currentObjectiveIndex;
 
     private void Awake()
     {
@@ -171,6 +179,30 @@ public class MissionManager : MonoBehaviour
         RefreshUI();
 
         ShowNotification("Mission started: The Awakening");
+    }
+
+    private void Update()
+    {
+        if (notificationTimer <= 0f)
+            return;
+
+        notificationTimer -= Time.deltaTime;
+
+        if (notificationTimer <= 0f && notificationText != null)
+            notificationText.text = "";
+    }
+
+    // Used when a challenge is failed, e.g. wrong breaker order.
+    public void ResetCurrentObjective(string reason)
+    {
+        if (missionCompleted)
+            return;
+
+        MissionObjective objective = objectives[currentObjectiveIndex];
+        objective.interactionProgress = 0;
+        objective.collectedItemIds.Clear();
+        RefreshUI();
+        ShowNotification(reason);
     }
 
     public bool IsMissionCompleted()
@@ -314,6 +346,7 @@ public class MissionManager : MonoBehaviour
         Debug.Log("Objective completed: " + completed.title);
 
         currentObjectiveIndex++;
+        ObjectiveCompleted?.Invoke(completed.id);
 
         if (currentObjectiveIndex >= objectives.Count)
         {
@@ -326,6 +359,9 @@ public class MissionManager : MonoBehaviour
             );
 
             Debug.Log("LAST SIGNAL: MISSION COMPLETE!");
+
+            if (GameManager.Instance != null)
+                GameManager.Instance.CompleteMission();
             return;
         }
 
@@ -402,6 +438,7 @@ public class MissionManager : MonoBehaviour
         if (notificationText != null)
         {
             notificationText.text = message;
+            notificationTimer = notificationDuration;
         }
     }
 

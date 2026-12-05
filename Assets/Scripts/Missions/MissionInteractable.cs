@@ -21,6 +21,7 @@ public class MissionInteractable : MonoBehaviour
     [SerializeField] private GameObject installedVisual;
 
     private bool alreadyUsed;
+    private InteractionChallenge challenge;
 
     public string InteractionPrompt
     {
@@ -29,6 +30,8 @@ public class MissionInteractable : MonoBehaviour
 
     private void Awake()
     {
+        challenge = GetComponent<InteractionChallenge>();
+
         if (missingVisual != null)
             missingVisual.SetActive(true);
 
@@ -41,7 +44,8 @@ public class MissionInteractable : MonoBehaviour
         get
         {
             if (alreadyUsed ||
-                MissionManager.Instance == null)
+                MissionManager.Instance == null ||
+                (challenge != null && !challenge.CanUse))
             {
                 return false;
             }
@@ -67,6 +71,25 @@ public class MissionInteractable : MonoBehaviour
         if (!CanInteract)
             return false;
 
+        // A challenge can refuse or delay the progress.
+        if (challenge != null && !challenge.OnUse(this))
+            return false;
+
+        return ApplyProgress();
+    }
+
+    public bool CompleteFromChallenge()
+    {
+        return !alreadyUsed && ApplyProgress();
+    }
+
+    public void ResetUse()
+    {
+        alreadyUsed = false;
+    }
+
+    private bool ApplyProgress()
+    {
         bool isInstallation =
             !string.IsNullOrWhiteSpace(requiredItemId);
 
