@@ -407,8 +407,18 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    private int shownSecond = -1;
+
+    // The text only changes once per second, so don't rebuild it every frame.
     private void UpdateTimerUI()
     {
+        int second = Mathf.FloorToInt(elapsedTime);
+
+        if (second == shownSecond)
+            return;
+
+        shownSecond = second;
+
         if (timerText != null)
         {
             timerText.text =

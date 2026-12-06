@@ -26,13 +26,30 @@ public class MoodController : MonoBehaviour
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
     }
 
+    private int lastIndex = -1;
+    private float settleTimer;
+
     private void Update()
     {
         if (moods == null || moods.Length == 0 || MissionManager.Instance == null)
             return;
 
-        Mood mood = moods[Mathf.Clamp(
-            MissionManager.Instance.CurrentObjectiveIndex, 0, moods.Length - 1)];
+        int index = Mathf.Clamp(
+            MissionManager.Instance.CurrentObjectiveIndex, 0, moods.Length - 1);
+
+        // Blend for a while after each change, then stop touching the lighting.
+        if (index != lastIndex)
+        {
+            lastIndex = index;
+            settleTimer = 12f;
+        }
+
+        if (settleTimer <= 0f)
+            return;
+
+        settleTimer -= Time.deltaTime;
+
+        Mood mood = moods[index];
         float t = blendSpeed * Time.deltaTime;
 
         if (sun != null)

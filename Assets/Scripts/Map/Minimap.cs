@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 // Circular minimap in the bottom-right corner. Press M for a big map.
@@ -35,6 +36,8 @@ public class Minimap : MonoBehaviour
     [SerializeField] private bool rotateWithCamera = true;
     [Tooltip("Render the map every N frames to save performance.")]
     [SerializeField] private int renderEveryNFrames = 3;
+    [Tooltip("Map texture size in pixels. 512 is plenty for this UI size.")]
+    [SerializeField] private int textureSize = 512;
 
     [Header("Markers")]
     [Tooltip("Arrow to the current objective. Turn off for pure exploration.")]
@@ -57,6 +60,12 @@ public class Minimap : MonoBehaviour
     private Sprite circleSprite, triangleSprite, diamondSprite, plusSprite;
     private readonly List<Marker> markers = new List<Marker>();
     private readonly List<Image> icons = new List<Image>();
+
+    private MissionInteractable[] allInteractables;
+    private MissionCollectible[] allCollectibles;
+    private MedKit[] allKits;
+    private LoreNote[] allNotes;
+    private int shownDistance = -2;
 
     private bool large;
     private bool visible = true;
@@ -105,6 +114,12 @@ public class Minimap : MonoBehaviour
                                Mathf.Clamp01((0.95f - Mathf.Abs(x)) * 32f);
             return Mathf.Max(vertical, horizontal);
         });
+
+        // Cached once: searching the whole scene every scan creates garbage.
+        allInteractables = FindObjectsByType<MissionInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        allCollectibles = FindObjectsByType<MissionCollectible>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        allKits = FindObjectsByType<MedKit>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        allNotes = FindObjectsByType<LoreNote>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         BuildCamera();
         BuildUI();
@@ -190,7 +205,7 @@ public class Minimap : MonoBehaviour
 
     private void BuildCamera()
     {
-        texture = new RenderTexture(768, 768, 16);
+        texture = new RenderTexture(textureSize, textureSize, 16);
         texture.name = "MinimapTexture";
 
         GameObject go = new GameObject("MinimapCamera");
@@ -208,11 +223,22 @@ public class Minimap : MonoBehaviour
         mapCamera.allowHDR = false;
         mapCamera.allowMSAA = false;
         mapCamera.enabled = false;
+
+        // The map is a cheap second view: no shadows, post-processing or extra buffers.
+        UniversalAdditionalCameraData extra = mapCamera.GetUniversalAdditionalCameraData();
+        extra.renderShadows = false;
+        extra.renderPostProcessing = false;
+        extra.antialiasing = AntialiasingMode.None;
+        extra.requiresDepthOption = CameraOverrideOption.Off;
+        extra.requiresColorOption = CameraOverrideOption.Off;
     }
 
     private void BuildUI()
     {
         root = NewUI("Minimap", canvas.transform);
+
+        // Own canvas: moving icons then only rebuild the map, not the whole HUD.
+        root.gameObject.AddComponent<Canvas>();
 
         Image frame = NewUI("Frame", root).gameObject.AddComponent<Image>();
         frame.sprite = circleSprite;
@@ -298,18 +324,18 @@ public class Minimap : MonoBehaviour
 
         if (guideToObjectives)
         {
-            foreach (MissionInteractable item in
-                     FindObjectsByType<MissionInteractable>(FindObjectsSortMode.None))
+            foreach (MissionInteractable item in allInteractables)
             {
-                if (item.CanInteract)
+                if (item != null && item.gameObject.activeInHierarchy && item.CanInteract)
                     Add(item.transform.position, Kind.Objective);
             }
         }
 
-        foreach (MissionCollectible part in
-                 FindObjectsByType<MissionCollectible>(FindObjectsSortMode.None))
+        foreach (MissionCollectible part in allCollectibles)
         {
-            if (!manager.IsCurrentObjective(part.ObjectiveId)) continue;
+            if (part == null || !part.gameObject.activeInHierarchy ||
+                !manager.IsCurrentObjective(part.ObjectiveId))
+                continue;
 
             Vector3 offset = part.transform.position - playerRoot.position;
             offset.y = 0f;
@@ -318,11 +344,17 @@ public class Minimap : MonoBehaviour
                 Add(part.transform.position, Kind.Objective);
         }
 
-        foreach (MedKit kit in FindObjectsByType<MedKit>(FindObjectsSortMode.None))
-            Add(kit.transform.position, Kind.Medkit);
+        foreach (MedKit kit in allKits)
+        {
+            if (kit != null && kit.gameObject.activeInHierarchy)
+                Add(kit.transform.position, Kind.Medkit);
+        }
 
-        foreach (LoreNote note in FindObjectsByType<LoreNote>(FindObjectsSortMode.None))
-            Add(note.transform.position, Kind.Note);
+        foreach (LoreNote note in allNotes)
+        {
+            if (note != null && note.gameObject.activeInHierarchy)
+                Add(note.transform.position, Kind.Note);
+        }
     }
 
     private void Add(Vector3 position, Kind kind)
@@ -403,9 +435,14 @@ public class Minimap : MonoBehaviour
         for (int i = used; i < icons.Count; i++)
             icons[i].gameObject.SetActive(false);
 
-        distanceText.text = nearest < float.MaxValue
-            ? "OBJECTIVE  " + Mathf.RoundToInt(nearest) + " m"
-            : "";
+        // Only touch the text when the number changes: text rebuilds are costly.
+        int distance = nearest < float.MaxValue ? Mathf.RoundToInt(nearest) : -1;
+
+        if (distance != shownDistance)
+        {
+            shownDistance = distance;
+            distanceText.text = distance >= 0 ? "OBJECTIVE  " + distance + " m" : "";
+        }
 
         // Facing direction relative to how the map is turned.
         playerArrow.localEulerAngles = new Vector3(
