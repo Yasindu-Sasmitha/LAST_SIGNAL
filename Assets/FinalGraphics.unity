@@ -1520,6 +1520,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5519147077781851348, guid: b31fc469b564b8e4d84e9ddfe840121e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -6.85
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -1582,7 +1586,7 @@ MeshCollider:
   m_Enabled: 1
   serializedVersion: 5
   m_Convex: 0
-  m_CookingOptions: 30
+  m_CookingOptions: -1
   m_Mesh: {fileID: -8089699231438940418, guid: 22f4c99a3ca59f14a9c34501b9752391, type: 3}
 --- !u!4 &116652128 stripped
 Transform:
@@ -2081,6 +2085,63 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &174440013
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 174440014}
+  - component: {fileID: 174440015}
+  m_Layer: 0
+  m_Name: Minimap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &174440014
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174440013}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 493149317}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &174440015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174440013}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ca404241c96e3f4c8b785f06ea5832a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Minimap
+  player: {fileID: 962775657}
+  canvas: {fileID: 1069230635}
+  mapSize: 220
+  largeMapSize: 560
+  margin: {x: 28, y: 34}
+  toggleKey: 109
+  worldRadius: 45
+  largeWorldRadius: 160
+  cameraHeight: 400
+  rotateWithCamera: 1
+  renderEveryNFrames: 3
+  guideToObjectives: 1
+  collectibleRevealRadius: 60
 --- !u!1001 &187468861
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3849,15 +3910,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4436197509057854235, guid: 7d520d00a92d87e49aafab26dfe790ef, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -301.31
+      value: -276.4
       objectReference: {fileID: 0}
     - target: {fileID: 4436197509057854235, guid: 7d520d00a92d87e49aafab26dfe790ef, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 40.771
+      value: 36.58
       objectReference: {fileID: 0}
     - target: {fileID: 4436197509057854235, guid: 7d520d00a92d87e49aafab26dfe790ef, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -3.86
+      value: -98.2
       objectReference: {fileID: 0}
     - target: {fileID: 4436197509057854235, guid: 7d520d00a92d87e49aafab26dfe790ef, type: 3}
       propertyPath: m_LocalRotation.w
@@ -4212,6 +4273,7 @@ Transform:
   m_Children:
   - {fileID: 2026025731}
   - {fileID: 1047002759}
+  - {fileID: 174440014}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &505876622
@@ -11221,7 +11283,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7044407856940082181, guid: f7950e9fea790fd44b067e9d404a33b0, type: 3}
       propertyPath: m_GroundCheckDistance
-      value: 1.15
+      value: 1.18
       objectReference: {fileID: 0}
     - target: {fileID: 7370275902967799023, guid: f7950e9fea790fd44b067e9d404a33b0, type: 3}
       propertyPath: m_LocalScale.x
@@ -11365,7 +11427,7 @@ MonoBehaviour:
   healthFill: {fileID: 1121698791}
   healthText: {fileID: 1560472851}
   damageFlash: {fileID: 0}
-  hurtSound: {fileID: 0}
+  hurtSound: {fileID: 8300000, guid: fe34e0e4dad36e44d900c19caaa1ce17, type: 3}
 --- !u!114 &1255684300
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11755,7 +11817,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: af7ddd64953b17a4093eaa4c12077df3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -5.12
+      value: -5.75
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: af7ddd64953b17a4093eaa4c12077df3, type: 3}
       propertyPath: m_LocalPosition.z
