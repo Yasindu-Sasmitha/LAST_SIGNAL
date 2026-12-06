@@ -24,6 +24,9 @@ public class MissionCollectible : MonoBehaviour
     [Header("Audio")]
     [SerializeField] private AudioClip pickupSound;
 
+    // Read by the minimap.
+    public string ObjectiveId => objectiveId;
+
     private Vector3 initialLocalPosition;
     private bool collected;
 
