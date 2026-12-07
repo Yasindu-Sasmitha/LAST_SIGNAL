@@ -1,12 +1,10 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
-// Circular minimap in the bottom-right corner. Press M for a big map.
-// Builds its own camera and UI at runtime: just add this to an empty object.
+// Circular minimap in the bottom-right corner. Press M for the whole map.
+// Shows a pre-baked flat image (no extra camera). Bake it with LAST SIGNAL > Minimap Baker.
 public class Minimap : MonoBehaviour
 {
     private enum Kind { Objective, Medkit, Note }
@@ -16,6 +14,9 @@ public class Minimap : MonoBehaviour
         public Vector3 position;
         public Kind kind;
     }
+
+    [Header("Map image (made by the Minimap Baker)")]
+    [SerializeField] private MinimapData data;
 
     [Header("References (auto-found if empty)")]
     [SerializeField] private Transform player;
@@ -30,14 +31,7 @@ public class Minimap : MonoBehaviour
     [Header("View")]
     [Tooltip("Metres from the centre to the edge of the small map.")]
     [SerializeField] private float worldRadius = 45f;
-    [SerializeField] private float largeWorldRadius = 160f;
-    [Tooltip("Must be higher than the tallest hill near the player.")]
-    [SerializeField] private float cameraHeight = 400f;
     [SerializeField] private bool rotateWithCamera = true;
-    [Tooltip("Render the map every N frames to save performance.")]
-    [SerializeField] private int renderEveryNFrames = 3;
-    [Tooltip("Map texture size in pixels. 512 is plenty for this UI size.")]
-    [SerializeField] private int textureSize = 512;
 
     [Header("Markers")]
     [Tooltip("Arrow to the current objective. Turn off for pure exploration.")]
@@ -46,11 +40,11 @@ public class Minimap : MonoBehaviour
     [SerializeField] private float collectibleRevealRadius = 60f;
 
     private Transform playerRoot;
-    private Camera mapCamera;
     private Camera mainCamera;
-    private RenderTexture texture;
 
     private RectTransform root;
+    private RectTransform mapRect;
+    private RawImage mapImage;
     private RectTransform iconLayer;
     private RectTransform playerArrow;
     private RectTransform northLabel;
@@ -69,13 +63,17 @@ public class Minimap : MonoBehaviour
 
     private bool large;
     private bool visible = true;
-    private bool savedFog;
     private float nextScan;
-    private float renderedYaw;
-    private Vector3 renderedPosition;
 
     private void Start()
     {
+        if (data == null || data.texture == null)
+        {
+            Debug.LogError("Minimap: no map image. Run LAST SIGNAL > Minimap Baker first.");
+            enabled = false;
+            return;
+        }
+
         if (player == null)
         {
             PlayerController found = FindFirstObjectByType<PlayerController>();
@@ -96,6 +94,7 @@ public class Minimap : MonoBehaviour
         }
 
         playerRoot = player;
+
         circleSprite = MakeSprite(128, (x, y) =>
             Mathf.Clamp01((1f - Mathf.Sqrt(x * x + y * y)) * 64f));
         diamondSprite = MakeSprite(64, (x, y) =>
@@ -121,35 +120,8 @@ public class Minimap : MonoBehaviour
         allKits = FindObjectsByType<MedKit>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         allNotes = FindObjectsByType<LoreNote>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
-        BuildCamera();
         BuildUI();
         ApplyLayout();
-
-        RenderPipelineManager.beginCameraRendering += OnBeginCamera;
-        RenderPipelineManager.endCameraRendering += OnEndCamera;
-    }
-
-    private void OnDestroy()
-    {
-        RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
-        RenderPipelineManager.endCameraRendering -= OnEndCamera;
-
-        if (texture != null)
-            texture.Release();
-    }
-
-    // Fog would turn a camera 400 m up completely white.
-    private void OnBeginCamera(ScriptableRenderContext context, Camera cam)
-    {
-        if (cam != mapCamera) return;
-        savedFog = RenderSettings.fog;
-        RenderSettings.fog = false;
-    }
-
-    private void OnEndCamera(ScriptableRenderContext context, Camera cam)
-    {
-        if (cam != mapCamera) return;
-        RenderSettings.fog = savedFog;
     }
 
     private void Update()
@@ -177,60 +149,7 @@ public class Minimap : MonoBehaviour
             nextScan = Time.unscaledTime + 0.5f;
         }
 
-        UpdateIcons();
-    }
-
-    private void LateUpdate()
-    {
-        if (!visible || Time.frameCount % Mathf.Max(1, renderEveryNFrames) != 0)
-        {
-            mapCamera.enabled = false;
-            return;
-        }
-
-        if (mainCamera == null)
-            mainCamera = Camera.main;
-
-        renderedYaw = rotateWithCamera && mainCamera != null
-            ? mainCamera.transform.eulerAngles.y
-            : 0f;
-        renderedPosition = playerRoot.position;
-
-        mapCamera.transform.SetPositionAndRotation(
-            renderedPosition + Vector3.up * cameraHeight,
-            Quaternion.Euler(90f, renderedYaw, 0f));
-        mapCamera.orthographicSize = large ? largeWorldRadius : worldRadius;
-        mapCamera.enabled = true;
-    }
-
-    private void BuildCamera()
-    {
-        texture = new RenderTexture(textureSize, textureSize, 16);
-        texture.name = "MinimapTexture";
-
-        GameObject go = new GameObject("MinimapCamera");
-        go.transform.SetParent(transform, false);
-
-        mapCamera = go.AddComponent<Camera>();
-        mapCamera.orthographic = true;
-        mapCamera.nearClipPlane = 1f;
-        mapCamera.farClipPlane = cameraHeight + 400f;
-        mapCamera.clearFlags = CameraClearFlags.SolidColor;
-        mapCamera.backgroundColor = new Color(0.08f, 0.18f, 0.24f, 1f);
-        mapCamera.cullingMask = ~LayerMask.GetMask("UI");
-        mapCamera.targetTexture = texture;
-        mapCamera.depth = -20f;
-        mapCamera.allowHDR = false;
-        mapCamera.allowMSAA = false;
-        mapCamera.enabled = false;
-
-        // The map is a cheap second view: no shadows, post-processing or extra buffers.
-        UniversalAdditionalCameraData extra = mapCamera.GetUniversalAdditionalCameraData();
-        extra.renderShadows = false;
-        extra.renderPostProcessing = false;
-        extra.antialiasing = AntialiasingMode.None;
-        extra.requiresDepthOption = CameraOverrideOption.Off;
-        extra.requiresColorOption = CameraOverrideOption.Off;
+        Refresh();
     }
 
     private void BuildUI()
@@ -253,11 +172,12 @@ public class Minimap : MonoBehaviour
         maskRect.gameObject.AddComponent<Mask>().showMaskGraphic = false;
         Stretch(maskRect, 0f);
 
-        RectTransform rawRect = NewUI("Map", maskRect);
-        RawImage raw = rawRect.gameObject.AddComponent<RawImage>();
-        raw.texture = texture;
-        raw.raycastTarget = false;
-        Stretch(rawRect, 0f);
+        // The map image is turned to match the camera. A square always covers the circle.
+        mapRect = NewUI("Map", maskRect);
+        mapImage = mapRect.gameObject.AddComponent<RawImage>();
+        mapImage.texture = data.texture;
+        mapImage.raycastTarget = false;
+        Stretch(mapRect, 0f);
 
         iconLayer = NewUI("Icons", maskRect);
         Stretch(iconLayer, 0f);
@@ -362,14 +282,36 @@ public class Minimap : MonoBehaviour
         markers.Add(new Marker { position = position, kind = kind });
     }
 
-    private void UpdateIcons()
+    private void Refresh()
     {
+        if (mainCamera == null)
+            mainCamera = Camera.main;
+
+        // Small map turns with the camera; the big map keeps north up.
+        float yawDegrees = !large && rotateWithCamera && mainCamera != null
+            ? mainCamera.transform.eulerAngles.y
+            : 0f;
+
+        float side = data.worldSize;
+        float radius = large ? side * 0.5f : worldRadius;
+
+        // Small map follows the player; the big map shows the whole image.
+        Vector3 focus = large
+            ? new Vector3(data.worldMin.x + side * 0.5f, 0f, data.worldMin.y + side * 0.5f)
+            : playerRoot.position;
+
+        // Move a window over the flat image (setting an unchanged value costs nothing).
+        float halfWindow = radius / side;
+        float u = (focus.x - data.worldMin.x) / side;
+        float v = (focus.z - data.worldMin.y) / side;
+        mapImage.uvRect = new Rect(u - halfWindow, v - halfWindow, halfWindow * 2f, halfWindow * 2f);
+        mapRect.localEulerAngles = new Vector3(0f, 0f, yawDegrees);
+
         float half = root.rect.width * 0.5f;
-        float radius = large ? largeWorldRadius : worldRadius;
         float pixelsPerMetre = half / radius;
         float limit = half * 0.86f;
 
-        float yaw = renderedYaw * Mathf.Deg2Rad;
+        float yaw = yawDegrees * Mathf.Deg2Rad;
         Vector3 right = new Vector3(Mathf.Cos(yaw), 0f, -Mathf.Sin(yaw));
         Vector3 up = new Vector3(Mathf.Sin(yaw), 0f, Mathf.Cos(yaw));
 
@@ -379,7 +321,7 @@ public class Minimap : MonoBehaviour
 
         foreach (Marker marker in markers)
         {
-            Vector3 offset = marker.position - renderedPosition;
+            Vector3 offset = marker.position - focus;
             offset.y = 0f;
 
             Vector2 point = new Vector2(
@@ -444,13 +386,20 @@ public class Minimap : MonoBehaviour
             distanceText.text = distance >= 0 ? "OBJECTIVE  " + distance + " m" : "";
         }
 
-        // Facing direction relative to how the map is turned.
+        // Player arrow: sits where the player is (centre on the small map).
+        Vector3 playerOffset = playerRoot.position - focus;
+        playerOffset.y = 0f;
+        Vector2 arrowPoint = new Vector2(
+            Vector3.Dot(playerOffset, right),
+            Vector3.Dot(playerOffset, up)) * pixelsPerMetre;
+        if (arrowPoint.magnitude > limit) arrowPoint = arrowPoint.normalized * limit;
+
+        playerArrow.anchoredPosition = arrowPoint;
         playerArrow.localEulerAngles = new Vector3(
-            0f, 0f, -(playerRoot.eulerAngles.y - renderedYaw));
+            0f, 0f, -(playerRoot.eulerAngles.y - yawDegrees));
 
         // North sits on the ring and swings around as the camera turns.
-        Vector2 north = new Vector2(-Mathf.Sin(yaw), Mathf.Cos(yaw)) * (half - 11f);
-        northLabel.anchoredPosition = north;
+        northLabel.anchoredPosition = new Vector2(-Mathf.Sin(yaw), Mathf.Cos(yaw)) * (half - 11f);
     }
 
     private Image GetIcon(int index)

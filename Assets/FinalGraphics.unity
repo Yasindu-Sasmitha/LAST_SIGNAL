@@ -2121,6 +2121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ca404241c96e3f4c8b785f06ea5832a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Minimap
+  data: {fileID: 11400000, guid: 3e99da23fde402c41935ad367faa9714, type: 2}
   player: {fileID: 962775657}
   canvas: {fileID: 1069230635}
   mapSize: 220
@@ -2128,11 +2129,7 @@ MonoBehaviour:
   margin: {x: 28, y: 34}
   toggleKey: 109
   worldRadius: 45
-  largeWorldRadius: 160
-  cameraHeight: 400
   rotateWithCamera: 1
-  renderEveryNFrames: 3
-  textureSize: 512
   guideToObjectives: 1
   collectibleRevealRadius: 60
 --- !u!1001 &187468861
