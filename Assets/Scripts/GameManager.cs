@@ -14,7 +14,8 @@ public class GameManager : MonoBehaviour
         Playing,
         Paused,
         Won,
-        GameOver
+        GameOver,
+        Cinematic
     }
 
     private GameState currentState = GameState.MainMenu;
@@ -23,6 +24,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PlayerController playerController;
     [SerializeField] private PlayerHealth playerHealth;
     [SerializeField] private Behaviour cameraInputController;
+    [Tooltip("Optional: plays the crash intro and the rescue ending.")]
+    [SerializeField] private CinematicPlayer cinematics;
 
     [Header("UI Panels")]
     [SerializeField] private GameObject hudPanel;
@@ -51,6 +54,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private AudioClip winClip;
 
     private float elapsedTime;
+
+    // True only during normal play (not menus, pause, cinematics or end screens).
+    public bool IsPlaying => currentState == GameState.Playing;
     private float masterVolume = 0.8f;
 
     private void Awake()
@@ -147,6 +153,39 @@ public class GameManager : MonoBehaviour
         if (currentState != GameState.MainMenu)
             return;
 
+        if (cinematics != null)
+        {
+            StartIntro();
+            return;
+        }
+
+        BeginPlaying();
+    }
+
+    private void StartIntro()
+    {
+        currentState = GameState.Cinematic;
+
+        SetPanel(hudPanel, false);
+        SetPanel(mainMenuPanel, false);
+        SetPanel(settingsPanel, false);
+        SetPanel(pausePanel, false);
+        SetPanel(victoryPanel, false);
+        SetPanel(gameOverPanel, false);
+
+        Time.timeScale = 1f;
+        SetGameplayInput(false);
+        SetCursorLocked(true);
+
+        if (musicSource != null)
+            musicSource.Stop();
+
+        cinematics.PlayIntro(BeginPlaying);
+    }
+
+    // Starts real gameplay (right after the menu, or after the intro).
+    private void BeginPlaying()
+    {
         currentState = GameState.Playing;
 
         SetPanel(hudPanel, true);
@@ -235,6 +274,27 @@ public class GameManager : MonoBehaviour
         if (currentState != GameState.Playing)
             return;
 
+        if (cinematics != null)
+        {
+            currentState = GameState.Cinematic;
+
+            SetGameplayInput(false);
+            SetCursorLocked(true);
+            SetPanel(hudPanel, false);
+            SetPanel(pausePanel, false);
+
+            if (musicSource != null)
+                musicSource.Stop();
+
+            cinematics.PlayEnding(ShowVictory);
+            return;
+        }
+
+        ShowVictory();
+    }
+
+    private void ShowVictory()
+    {
         currentState = GameState.Won;
         EndRun(victoryPanel);
 

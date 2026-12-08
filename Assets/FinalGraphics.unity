@@ -4387,6 +4387,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 487186270}
   m_CullTransparentMesh: 1
+--- !u!1 &488721931
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 488721933}
+  - component: {fileID: 488721932}
+  m_Layer: 0
+  m_Name: Cinematics
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &488721932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488721931}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a01298094cda7a14a9beda14f61ff551, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CinematicPlayer
+  introClip: {fileID: 32900000, guid: 36a05b1684c1a464080c96fc6a972eb9, type: 3}
+  introSubtitles: []
+  titleLine: DAY 1
+  subtitleLine: No signal. No rescue. One island.
+  ringingSound: {fileID: 0}
+  silenceAfterFlash: 0.5
+  endingClip: {fileID: 32900000, guid: e540025a5956194459cf8c4f249244f5, type: 3}
+  endingSubtitles: []
+  endingTitle: SIGNAL RECEIVED
+  endingSubtitle: Rescue is on the way.
+  grain: 0.16
+  vignette: 0.75
+  handheldShake: 7
+  slowZoom: 0.05
+  flicker: 0.05
+  gradeTint: {r: 0.45, g: 0.7, b: 0.75, a: 0.1}
+  letterbox: 0.11
+--- !u!4 &488721933
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 488721931}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3.37243, y: -0.37953, z: 9.26856}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &493149316
 GameObject:
   m_ObjectHideFlags: 0
@@ -18421,6 +18482,7 @@ MonoBehaviour:
   playerController: {fileID: 255267886}
   playerHealth: {fileID: 1255684299}
   cameraInputController: {fileID: 787262619}
+  cinematics: {fileID: 488721932}
   hudPanel: {fileID: 1081118397}
   mainMenuPanel: {fileID: 1958713330}
   pausePanel: {fileID: 810024099}
@@ -19510,3 +19572,4 @@ SceneRoots:
   - {fileID: 50917833}
   - {fileID: 54947898}
   - {fileID: 1825713934}
+  - {fileID: 488721933}

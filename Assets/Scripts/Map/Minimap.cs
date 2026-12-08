@@ -126,8 +126,10 @@ public class Minimap : MonoBehaviour
 
     private void Update()
     {
-        // Menus, pause and the end screens all set the time scale to 0.
-        bool shouldShow = Time.timeScale > 0f;
+        // Only visible during normal play (hidden in menus, pause, cinematics, end screens).
+        bool shouldShow = GameManager.Instance != null
+            ? GameManager.Instance.IsPlaying
+            : Time.timeScale > 0f;
 
         if (shouldShow != visible)
         {
