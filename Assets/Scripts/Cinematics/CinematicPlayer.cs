@@ -253,16 +253,18 @@ public class CinematicPlayer : MonoBehaviour
         // Fade the world out first.
         yield return Fade(a => black.color = new Color(0f, 0f, 0f, a), 1f);
 
+        // The message comes first, on black, then the rescue plays.
+        yield return Wait(0.4f);
+        yield return TitleCard(endingTitle, endingSubtitle);
+        yield return Wait(0.4f);
+
         if (endingClip != null)
         {
             yield return PlayVideo(endingClip, endingSubtitles);
             yield return Fade(a => videoGroup.alpha = 1f - a, 0.8f);
             HideVideoLayers();
+            yield return Wait(0.5f);
         }
-
-        yield return Wait(0.4f);
-        yield return TitleCard(endingTitle, endingSubtitle);
-        yield return Wait(0.5f);
 
         if (done != null)
             done();
