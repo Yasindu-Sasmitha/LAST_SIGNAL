@@ -4494,7 +4494,7 @@ MonoBehaviour:
   endingSubtitles: []
   endingTitle: SIGNAL RECEIVED
   endingSubtitle: Rescue is on the way.
-  grain: 0.16
+  grain: 0.13
   vignette: 0.75
   handheldShake: 7
   slowZoom: 0.05
@@ -11043,7 +11043,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -422, y: 205}
+  m_AnchoredPosition: {x: -422, y: 506}
   m_SizeDelta: {x: 900, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1192084555
@@ -11066,7 +11066,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SURVIVE - REPAIR - ESCAPE
+  m_text: YDVH Apex
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -11099,7 +11099,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -11487,6 +11487,7 @@ GameObject:
   - component: {fileID: 1273121042}
   - component: {fileID: 1273121041}
   - component: {fileID: 1273121040}
+  - component: {fileID: 1273121043}
   m_Layer: 0
   m_Name: WindZone
   m_TagString: Untagged
@@ -11564,6 +11565,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1273121043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273121039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 897a09e95f3c16049a601ce6e13e5caa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CTI.CTI_URP_CustomWind
+  WindMultiplier: 1
 --- !u!1 &1290490605
 GameObject:
   m_ObjectHideFlags: 0
@@ -11607,7 +11621,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: e43ffecea6eea3143af31ad33b6d23c7, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.8
   m_Pitch: 1
@@ -12976,7 +12990,7 @@ MonoBehaviour:
   notePanel: {fileID: 357423097}
   noteText: {fileID: 1871521305}
   hint: {fileID: 1717960666}
-  content: I fixed the radio once. The storm took the signal. Don't walk away from it.
+  content: I fixed the radio once, though the storm took the signal. Don't walk away from it - avoid the danger zone.
 --- !u!65 &1409819473
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -14913,7 +14927,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.7254902}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.90588236}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -19661,8 +19675,8 @@ MonoBehaviour:
   - {fileID: 532065538}
   shockDamage: 25
   playerHealth: {fileID: 1255684299}
-  switchSound: {fileID: 0}
-  shockSound: {fileID: 0}
+  switchSound: {fileID: 8300000, guid: 4adf6f2c25bcf4244bf0cd9aecca243c, type: 3}
+  shockSound: {fileID: 8300000, guid: 1b0d6821c615d1c4c8c095d57477dddd, type: 3}
 --- !u!1001 &3411833402921131686
 PrefabInstance:
   m_ObjectHideFlags: 0
